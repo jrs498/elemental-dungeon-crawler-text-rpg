@@ -1,28 +1,14 @@
+from dataclasses import dataclass, field
+
+from abilities import (
+    Ability,
+    get_unlockable_ability,
+    make_basic_attack,
+    make_lesser_heal,
+)
 from elements import Element
-from dataclasses import dataclass
-from enum import StrEnum
+from models import ClassName, ClassType, WeaponType
 
-class ClassName(StrEnum):
-    ARCHER = "Archer"
-    ASSASSIN = "Assassin"
-    CASTER = "Caster"
-    GREATSWORD = "Greatsword"
-    POLEARM = "Polearm"
-    SWORD = "Sword"
-
-class ClassType(StrEnum):
-    DPS = "DPS"
-    TANK = "Tank"
-    HEALER = "Healer"
-    BUFFER = "Buffer"
-
-class WeaponType(StrEnum):
-    BOW = "Bow"
-    KNIVES = "Knives"
-    CATALYST = "Catalyst"
-    CLAYMORE = "Claymore"
-    SPEAR = "Spear"
-    SHORTSWORD = "Shortsword"
 
 @dataclass(frozen=True)
 class BaseStats:
@@ -98,6 +84,30 @@ CLASSTYPE_MULTIPLIERS: dict[ClassType, dict[str, float]] = {
 }
 
 
+def get_starting_abilities(class_type: ClassType, element: Element) -> list[Ability]:
+    match class_type:
+        case ClassType.HEALER:
+            return [
+                make_basic_attack(element),
+                make_lesser_heal(element),
+            ]
+        case ClassType.DPS:
+            return [
+                make_basic_attack(element),
+                # some starting DPS skill...
+            ]
+        case ClassType.TANK:
+            return [
+                make_basic_attack(element),
+                # some starting Tank skill...
+            ]
+        case ClassType.BUFFER:
+            return [
+                make_basic_attack(element),
+                # some starting Buff skill...
+            ]
+
+
 @dataclass
 class Character:
     name: str
@@ -106,6 +116,9 @@ class Character:
     element: Element
     level: int = 1
     current_hp: int = 0
+    max_stamina: int = 5
+    current_stamina: int = 5
+    abilities: list[Ability] = field(default_factory=list) #Max 3 abilities
 
     def __post_init__(self) -> None:
         template = CLASS_TEMPLATES[self.class_name]
@@ -116,6 +129,12 @@ class Character:
                 f"Allowed: {allowed}"
             )
         self.current_hp = self.max_hp
+
+        #Populate if not already done
+        if not self.abilities:
+            self.abilities = get_starting_abilities(self.class_type, self.element)
+
+
 
     @property
     def weapon_type(self) -> WeaponType:
@@ -149,8 +168,39 @@ class Character:
             target_range=WEAPON_RANGES[template.weapon_type],
         )
 
-    def level_up(self, levels: int = 1) -> None:
-        old_max = self.max_hp
-        self.level += levels
-        hp_gained = self.max_hp - old_max
-        self.current_hp += hp_gained
+    def level_up(self, levels: int = 1) -> list[Ability]:
+        unlocked: list[Ability] = []
+        for _ in range(levels):
+            old_max = self.max_hp
+            self.level += 1
+            hp_gained = self.max_hp - old_max
+            self.current_hp += hp_gained
+
+            new_skill = get_unlockable_ability(self.class_type, self.element, self.level)
+            if new_skill:
+                unlocked.append(new_skill)
+
+        return unlocked
+
+    def basic_attack(self) -> None:
+        self.current_stamina = min(self.max_stamina, self.current_stamina + 1) #Basic attacks do not use stamina, because of this they recover 1 stamina
+
+    def can_use_ability(self, ability: Ability) -> bool:
+        return self.current_stamina >= ability.stamina_cost
+
+    def use_ability(self, ability:Ability) -> None:
+        if not self.can_use_ability(ability):
+            raise ValueError(f"Not enough stamina to use {ability.name}")
+        self.current_stamina -= ability.stamina_cost
+
+    def learn_ability(self, new_ability:Ability, replace_index: int | None = None) -> None:
+        if len(self.abilities) < 3:
+            self.abilities.append(new_ability)
+            return
+
+        if replace_index is None or not (0 <= replace_index < 3):
+            raise ValueError("Must specify an ability slot (0-2) to replace.")
+
+        old_ability = self.abilities[replace_index]
+        self.abilities[replace_index] = new_ability
+        print(f"{self.name} replaced {old_ability.name} with {new_ability.name}")
