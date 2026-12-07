@@ -2,6 +2,9 @@ from dataclasses import dataclass, field
 
 from abilities import (
     Ability,
+    default_buff,
+    default_dps_attack,
+    default_taunt,
     get_unlockable_ability,
     make_basic_attack,
     make_lesser_heal,
@@ -94,17 +97,17 @@ def get_starting_abilities(class_type: ClassType, element: Element) -> list[Abil
         case ClassType.DPS:
             return [
                 make_basic_attack(element),
-                # some starting DPS skill...
+                default_dps_attack(element),
             ]
         case ClassType.TANK:
             return [
                 make_basic_attack(element),
-                # some starting Tank skill...
+                default_taunt(element),
             ]
         case ClassType.BUFFER:
             return [
                 make_basic_attack(element),
-                # some starting Buff skill...
+                default_buff(element),
             ]
 
 

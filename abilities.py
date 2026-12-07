@@ -27,9 +27,10 @@ class Ability:
 
 SkillFactory = Callable[[Element], Ability]
 
+
+#Mostly placeholders for now
 SKILL_PROGRESSION: dict[ClassType, dict[int, SkillFactory]] = {
     ClassType.HEALER: {
-            3: lambda elem: make_basic_heal(elem),
             5: lambda elem: ELEMENTAL_BASIC_HEAL[elem],
             10: lambda elem: ELEMENTAL_ADVANCED_HEAL[elem],
         },
@@ -38,6 +39,12 @@ SKILL_PROGRESSION: dict[ClassType, dict[int, SkillFactory]] = {
             #5: lambda elem: ELEMENTAL_DPS_BURST[elem],
             #10: lambda elem: ELEMENTAL_DPS_ULTIMATE[elem],
         },
+        ClassType.TANK: {
+            ###
+        },
+        ClassType.BUFFER: {
+            ##
+        }
         # Tank and Buffer trees...
 }
 
@@ -90,6 +97,51 @@ def make_basic_attack(element: Element) -> Ability:
         adds_buff=False,
         targets_count=1,
         description=f"A basic {element.value}-infused attack that targets one enemy.",
+    )
+
+def default_dps_attack(element: Element) -> Ability:
+    return Ability(
+        name=f"Default Attack ({element.value})",
+        element=element,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ENEMY,
+        power=30,
+        is_heal=False,
+        is_attack=True,
+        cleanses_debuff=False,
+        adds_buff=False,
+        targets_count=1,
+        description=f"A default {element.value}-infused attack used by a DPS character that targets one enemy.",
+    )
+
+def default_buff(element: Element) -> Ability:
+    return Ability(
+        name=f"Default Buff ({element.value})",
+        element=element,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ALLY,
+        power=10,
+        is_heal=False,
+        is_attack=False,
+        cleanses_debuff=False,
+        adds_buff=True,
+        targets_count=1,
+        description=f"A default {element.value}-infused buff used by a buffer character that targets one ally.",
+    )
+
+def default_taunt(element: Element) -> Ability:
+    return Ability(
+        name=f"Default Taunt ({element.value})",
+        element=element,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ALLY,
+        power=10,
+        is_heal=False,
+        is_attack=False,
+        cleanses_debuff=False,
+        adds_buff=True,
+        targets_count=1,
+        description=f"A default {element.value}-infused taunt used by a tank character that targets itself and also raises defense.",
     )
 
 ELEMENTAL_BASIC_HEAL: dict[Element, Ability] = {
