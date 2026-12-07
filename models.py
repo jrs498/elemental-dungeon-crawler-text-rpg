@@ -21,3 +21,8 @@ class WeaponType(StrEnum):
     CLAYMORE = "Claymore"
     SPEAR = "Spear"
     SHORTSWORD = "Shortsword"
+
+class StatType(StrEnum):
+    ATTACK = "attack"
+    DEFENSE = "defense"
+    MAX_HP = "max_hp"

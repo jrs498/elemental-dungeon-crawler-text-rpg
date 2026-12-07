@@ -1,7 +1,9 @@
+import copy
 from dataclasses import dataclass, field
 
 from abilities import (
     Ability,
+    ActiveEffect,
     default_buff,
     default_dps_attack,
     default_taunt,
@@ -10,7 +12,7 @@ from abilities import (
     make_lesser_heal,
 )
 from elements import Element
-from models import ClassName, ClassType, WeaponType
+from models import ClassName, ClassType, StatType, WeaponType
 
 
 @dataclass(frozen=True)
@@ -119,9 +121,8 @@ class Character:
     element: Element
     level: int = 1
     current_hp: int = 0
-    max_stamina: int = 5
-    current_stamina: int = 5
     abilities: list[Ability] = field(default_factory=list) #Max 3 abilities
+    active_effects: list[ActiveEffect] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         template = CLASS_TEMPLATES[self.class_name]
@@ -144,12 +145,44 @@ class Character:
         return CLASS_TEMPLATES[self.class_name].weapon_type
 
     @property
-    def max_hp(self) -> int:
-        return self.stats().hp
-
-    @property
     def is_alive(self) -> bool:
         return self.current_hp > 0
+
+    @property
+    def total_attack(self) -> int:
+        bonus = sum(
+            effect.amount
+            for effect in self.active_effects
+            if effect.stat == StatType.ATTACK
+        )
+        return self.stats().attack + bonus
+
+    @property
+    def total_defense(self) -> int:
+        bonus = sum(
+            effect.amount
+            for effect in self.active_effects
+            if effect.stat == StatType.DEFENSE
+        )
+        return self.stats().defense + bonus
+
+    @property
+    def max_hp(self) -> int:
+        bonus = sum(
+            effect.amount
+            for effect in self.active_effects
+            if effect.stat == StatType.MAX_HP
+        )
+        return self.stats().hp + bonus
+
+    def apply_effect(self, effect: ActiveEffect):
+        self.active_effects.append(copy.deepcopy(effect))
+
+    def on_turn_end(self):
+        for effect in self.active_effects:
+            effect.turns_remaining -= 1
+        self.active_effects = [e for e in self.active_effects if e.turns_remaining > 0]
+        self.current_hp = min(self.current_hp, self.max_hp)
 
     def take_damage(self, amount: int) -> None:
         self.current_hp = max(0, self.current_hp - amount)
@@ -184,17 +217,6 @@ class Character:
                 unlocked.append(new_skill)
 
         return unlocked
-
-    def basic_attack(self) -> None:
-        self.current_stamina = min(self.max_stamina, self.current_stamina + 1) #Basic attacks do not use stamina, because of this they recover 1 stamina
-
-    def can_use_ability(self, ability: Ability) -> bool:
-        return self.current_stamina >= ability.stamina_cost
-
-    def use_ability(self, ability:Ability) -> None:
-        if not self.can_use_ability(ability):
-            raise ValueError(f"Not enough stamina to use {ability.name}")
-        self.current_stamina -= ability.stamina_cost
 
     def learn_ability(self, new_ability:Ability, replace_index: int | None = None) -> None:
         if len(self.abilities) < 3:
