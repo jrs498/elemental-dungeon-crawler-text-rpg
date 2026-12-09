@@ -13,6 +13,17 @@ class TargetScope(StrEnum):
     MULTI_ENEMIES = "Multi Enemy" # 3 max
     ALL_ENEMIES = "All Enemies" # All
 
+ALL_ELEMENTS = {
+    Element.TERRA: "Terra",
+    Element.AQUA: "Aqua",
+    Element.IGNIS: "Ignis",
+    Element.AER: "Aer",
+    Element.BRAMBLE: "Bramble",
+    Element.FRIGID: "Frigid",
+    Element.TEMPEST: "Tempest",
+    Element.VOID: "Void",
+}
+
 BASIC_HEAL_NAMES = {
     Element.TERRA: "Cleansing Earth",
     Element.AQUA: "Cleansing Water",
@@ -46,6 +57,28 @@ BASIC_ATTACK_NAMES = {
     Element.VOID: "Thrusting Void"
 }
 
+BASIC_DAMAGE_OVERTIME_NAMES = {
+    Element.TERRA: "Cascading Earth",
+    Element.AQUA: "Torenting Water",
+    Element.IGNIS: "Scorching Fire",
+    Element.AER: "Eroding Air",
+    Element.BRAMBLE: "Constricting Thorns",
+    Element.FRIGID: "Unrelenting Frost",
+    Element.TEMPEST: "Paralyzing Thunder",
+    Element.VOID: "Illuminated Void"
+}
+
+GROUNDSTRIKE_NAMES = {
+    Element.TERRA: "Splitting Earth",
+    Element.AQUA: "Parting Water",
+    Element.IGNIS: "Dousing Fire",
+    Element.AER: "Calming Air",
+    Element.BRAMBLE: "Cut Thorns",
+    Element.FRIGID: "Melting Frost",
+    Element.TEMPEST: "Culled Thunder",
+    Element.VOID: "Unending Void"
+}
+
 @dataclass
 class ActiveEffect:
     name: str
@@ -65,7 +98,9 @@ class Ability:
     cleanses_debuff: bool = False
     cleanses_all_debuffs: bool = False
     adds_buff: bool = False
+    adds_debuff: bool = False
     is_taunt: bool = False
+    has_overtime_effect: bool = False
     targets_count: int = 1
     applied_effects: tuple[ActiveEffect, ...] = ()
     description: str = ""
@@ -85,15 +120,20 @@ SKILL_PROGRESSION: dict[ClassType, dict[int, SkillFactory]] = {
         ClassType.DPS: {
             5: lambda elem: ELEMENTAL_BASIC_ATTACK[elem],
             10: lambda elem: ELEMENTAL_BASIC_MULTI_ATTACK[elem],
-            #10: lambda elem: ELEMENTAL_DPS_ULTIMATE[elem],
+            20: lambda elem: ELEMENTAL_ATTACK[elem],
+            25: lambda elem: ELEMENTAL_MULTI_ATTACK[elem],
+            30: lambda elem: ADVANCED_ELEMENTAL_ATTACK[elem],
+            32: lambda elem: ADVANCED_ELEMENTAL_MULTI_ATTACK[elem],
+            36: lambda elem: PURE_ELEMENTAL_ATTACK[elem],
+            40: lambda elem: PURE_MULTI_ELEMENTAL_ATTACK[elem],
         },
         ClassType.TANK: {
-            ###
+            5: lambda elem: BASIC_MULTI_TAUNT[elem],
+            8: lambda elem: GROUNDSTRIKE[elem],
         },
         ClassType.BUFFER: {
             ##
         }
-        # Tank and Buffer trees...
 }
 
 def get_unlockable_ability(class_type: ClassType, element: Element, level: int) -> Ability | None:
@@ -169,9 +209,10 @@ def default_taunt(element: Element) -> Ability:
         stamina_cost=1,
         target_scope=TargetScope.SINGLE_ENEMY,
         power=10,
+        adds_buff=True,
         is_taunt=True,
         targets_count=1,
-        description=f"A default {element.value}-infused taunt used by a tank character that raises the chance for enemy to target them and also raises defense.",
+        description=f"A default {element.value}-infused taunt used by a tank character that raises the chance for an chosen enemy to target them and also raises defense.",
     )
 
 #HEALER
@@ -597,7 +638,7 @@ ELEMENTAL_BASIC_ATTACK = {
 
 ELEMENTAL_BASIC_MULTI_ATTACK = {
     elem: Ability(
-        name=name,
+        name="Multi " + name,
         element=elem,
         stamina_cost=1,
         target_scope=TargetScope.MULTI_ENEMIES,
@@ -607,4 +648,125 @@ ELEMENTAL_BASIC_MULTI_ATTACK = {
         description=f"A thrusting attack infused with {elem.value}. Targets 3 enemies.",
     )
     for elem, name in BASIC_ATTACK_NAMES.items()
+}
+
+ELEMENTAL_ATTACK = {
+    elem: Ability(
+        name=name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ENEMY,
+        power=30,
+        is_attack=True,
+        has_overtime_effect=True,
+        targets_count=1,
+        description=f"An attack infused with {elem.value}. Targets one enemy. Applies an overtime effect that lasts 3 turns",
+    )
+    for elem, name in BASIC_DAMAGE_OVERTIME_NAMES.items()
+}
+
+ELEMENTAL_MULTI_ATTACK = {
+    elem: Ability(
+        name="Multi " + name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.MULTI_ENEMIES,
+        power=20,
+        is_attack=True,
+        has_overtime_effect=True,
+        targets_count=3,
+        description=f"An attack infused with {elem.value}. Targets 3 enemies. Applies an overtime effect that lasts 3 turns",
+    )
+    for elem, name in BASIC_DAMAGE_OVERTIME_NAMES.items()
+}
+
+ADVANCED_ELEMENTAL_ATTACK = { #With a pure damageing aura
+    elem: Ability(
+        name="Advanced " + name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ENEMY,
+        power=45,
+        is_attack=True,
+        has_overtime_effect=True,
+        targets_count=1,
+        description=f"An advanced attack infused with {elem.value}. Targets one enemy. Applies a pure overtime effect that lasts 3 turns",
+    )
+    for elem, name in BASIC_DAMAGE_OVERTIME_NAMES.items()
+}
+
+ADVANCED_ELEMENTAL_MULTI_ATTACK = { #With a pure damageing aura
+    elem: Ability(
+        name="Advanced Multi " + name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.MULTI_ENEMIES,
+        power=30,
+        is_attack=True,
+        has_overtime_effect=True,
+        targets_count=3,
+        description=f"An advanced attack infused with {elem.value}. Targets 3 enemies. Applies a pure overtime effect that lasts 3 turns",
+    )
+    for elem, name in BASIC_DAMAGE_OVERTIME_NAMES.items()
+}
+
+PURE_ELEMENTAL_ATTACK = {
+    elem: Ability(
+        name="Pure " + name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ENEMY,
+        power=60,
+        is_attack=True,
+        adds_buff=True,
+        targets_count=1,
+        description=f"An pure attack infused with {elem.value}. Targets one enemy. Applies a buff to the user depending on the element",
+    )
+    for elem, name in BASIC_ATTACK_NAMES.items()
+}
+
+PURE_MULTI_ELEMENTAL_ATTACK = {
+    elem: Ability(
+        name="Pure " + name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.MULTI_ENEMIES,
+        power=50,
+        is_attack=True,
+        adds_buff=True,
+        targets_count=3,
+        description=f"An pure attack infused with {elem.value}. Targets 3 enemies. Applies a buff to the user depending on the element",
+    )
+    for elem, name in BASIC_ATTACK_NAMES.items()
+}
+
+#TANK
+BASIC_MULTI_TAUNT = {
+    elem: Ability(
+        name="Multi Taunt",
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.MULTI_ENEMIES,
+        power=15,
+        is_attack=True,
+        adds_buff=True,
+        targets_count=3,
+        description="Attack 3 enemies taunting them and doing a small amount of damage. Raise this character defense.",
+    )
+    for elem, _ in ALL_ELEMENTS.items()
+}
+
+GROUNDSTRIKE = {
+    elem: Ability(
+        name=name,
+        element=elem,
+        stamina_cost=1,
+        target_scope=TargetScope.SINGLE_ENEMY,
+        power=25,
+        is_attack=True,
+        adds_debuff=True,
+        targets_count=1,
+        description=f"Slam the ground attacking one enemy with a {elem.value} infused strike staggering them and reducing their damage dealt by 5%  for 3 turns. (debuffs of this type cannnot stack)",
+    )
+    for elem, name in GROUNDSTRIKE_NAMES.items()
 }

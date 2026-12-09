@@ -6,7 +6,7 @@ class Party:
         self,
         active: list[Character],
         bench: list[Character],
-        max_stamina: int = 5.
+        max_stamina: int = 5
     ):
         if len(active) > 4:
             raise ValueError(f"Active party cannot exceed 4 characters (got {len(active)}).")
