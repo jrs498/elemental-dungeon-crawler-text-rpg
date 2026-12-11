@@ -14,42 +14,42 @@ class Element(StrEnum):
 
 ELEMENT_CHART: dict[Element, dict[Element, float]] = {
     Element.TERRA: {
-        Element.TEMPEST: 2.0,
-        Element.IGNIS: 1.5,
-        Element.FRIGID: 0.7,
+        Element.TEMPEST: 1.5,
+        Element.IGNIS: 1.2,
+        Element.FRIGID: 0.8,
     },
     Element.AQUA: {
-        Element.IGNIS: 2.0,
-        Element.TERRA: 1.5,
-        Element.TEMPEST: 0.7,
+        Element.IGNIS: 1.5,
+        Element.TERRA: 1.2,
+        Element.TEMPEST: 0.8,
     },
     Element.IGNIS: {
-        Element.BRAMBLE: 2.0,
-        Element.FRIGID: 1.5,
-        Element.AQUA: 0.7,
+        Element.BRAMBLE: 1.5,
+        Element.FRIGID: 1.2,
+        Element.AQUA: 0.8,
     },
     Element.AER: {
-        Element.FRIGID: 2.0,
-        Element.TERRA: 1.5,
+        Element.FRIGID: 1.5,
+        Element.TERRA: 1.2,
         Element.BRAMBLE: 0.7,
     },
     Element.BRAMBLE: {
-        Element.AER: 2.0,
-        Element.AQUA: 1.5,
-        Element.IGNIS: 0.7,
+        Element.AER: 1.5,
+        Element.AQUA: 1.2,
+        Element.IGNIS: 0.8,
     },
     Element.FRIGID: {
-        Element.TERRA: 2.0,
-        Element.TEMPEST: 1.5,
-        Element.AER: 0.7,
+        Element.TERRA: 1.5,
+        Element.TEMPEST: 1.2,
+        Element.AER: 0.8,
     },
     Element.TEMPEST: {
-        Element.AQUA: 2.0,
-        Element.BRAMBLE: 1.5,
-        Element.TERRA: 0.7,
+        Element.AQUA: 1.5,
+        Element.BRAMBLE: 1.2,
+        Element.TERRA: 0.8,
     },
     Element.VOID: {
-        Element.VOID: 1.5,
+        Element.VOID: 1.2,
     },
 }
 

@@ -1,0 +1,1 @@
+If an attack or heal crit it multiplies the power by 1.5x

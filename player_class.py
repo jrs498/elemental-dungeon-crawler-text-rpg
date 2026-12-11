@@ -21,6 +21,7 @@ class BaseStats:
     attack: int
     defense: int
     action_speed: int
+    crit_rate: float
 
 @dataclass(frozen=True)
 class Stats:
@@ -47,32 +48,32 @@ WEAPON_RANGES: dict[WeaponType, int] = {
 
 CLASS_TEMPLATES: dict[ClassName, ClassTemplate] = {
     ClassName.ARCHER: ClassTemplate(
-        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0),
+        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0, crit_rate=0.05),
         allowed_class_type=frozenset({ClassType.BUFFER, ClassType.DPS}),
         weapon_type=WeaponType.BOW,
     ),
     ClassName.ASSASSIN: ClassTemplate(
-        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0),
+        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0, crit_rate=0.05),
         allowed_class_type=frozenset({ClassType.BUFFER, ClassType.DPS}),
         weapon_type=WeaponType.KNIVES,
     ),
     ClassName.CASTER: ClassTemplate(
-        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0),
+        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0, crit_rate=0.05),
         allowed_class_type=frozenset({ClassType.BUFFER, ClassType.DPS, ClassType.HEALER}),
         weapon_type=WeaponType.CATALYST,
     ),
     ClassName.GREATSWORD: ClassTemplate(
-        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0),
+        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0, crit_rate=0.05),
         allowed_class_type=frozenset({ClassType.DPS, ClassType.TANK}),
         weapon_type=WeaponType.CLAYMORE,
     ),
     ClassName.POLEARM: ClassTemplate(
-        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0),
+        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0, crit_rate=0.05),
         allowed_class_type=frozenset({ClassType.DPS, ClassType.TANK, ClassType.BUFFER, ClassType.HEALER}),
         weapon_type=WeaponType.SPEAR,
     ),
     ClassName.SWORD: ClassTemplate(
-        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0),
+        base_stats=BaseStats(hp=0, attack=0, defense=0, action_speed=0, crit_rate=0.05),
         allowed_class_type=frozenset({ClassType.DPS, ClassType.HEALER}),
         weapon_type=WeaponType.SHORTSWORD,
     ),
